@@ -19,16 +19,36 @@ target_include_directories(ignis_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/stream_service/include
     ${CMAKE_CURRENT_SOURCE_DIR}/camera_service/include
 )
-target_compile_options(ignis_core PRIVATE -Wall -Wextra -Wpedantic)
+if(MSVC)
+    target_compile_options(ignis_core PRIVATE /W4)
+else()
+    target_compile_options(ignis_core PRIVATE -Wall -Wextra -Wpedantic)
+endif()
 
-add_executable(ignis_camera_service camera_service/src/main.cpp camera_service/src/synthetic_frame_source.cpp)
+add_executable(
+    ignis_camera_service
+    camera_service/src/main.cpp
+    camera_service/src/synthetic_frame_source.cpp
+    camera_service/src/qnx_sensor_frame_source.cpp
+)
+
 target_link_libraries(ignis_camera_service PRIVATE ignis_core)
 
 if(IGNIS_BUILD_QNX_ADAPTER)
-    target_sources(ignis_camera_service PRIVATE camera_service/src/qnx_sensor_frame_source.cpp)
-    target_compile_definitions(ignis_camera_service PRIVATE IGNIS_QNX_SENSOR_ENABLED=1)
-    target_include_directories(ignis_camera_service PRIVATE ${QNX_SENSOR_INCLUDE_DIRS})
-    target_link_libraries(ignis_camera_service PRIVATE ${QNX_SENSOR_LIBRARIES})
+    target_compile_definitions(
+        ignis_camera_service
+        PRIVATE IGNIS_QNX_SENSOR_ENABLED=1
+    )
+
+    target_include_directories(
+        ignis_camera_service
+        PRIVATE ${QNX_SENSOR_INCLUDE_DIRS}
+    )
+
+    target_link_libraries(
+        ignis_camera_service
+        PRIVATE ${QNX_SENSOR_LIBRARIES}
+    )
 endif()
 
 add_executable(ignis_inference_service inference_service/src/main.cpp)
